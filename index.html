@@ -90,7 +90,7 @@ input{width:24px;height:24px;accent-color:var(--red)}
 <dialog id="dlg" aria-labelledby="dt"><h2 id="dt">Neues Spiel</h2><div id="levels"></div>
 <label for="chk">Fehler sofort anzeigen<input type="checkbox" id="chk"></label>
 <label for="auto">Notizen automatisch streichen<input type="checkbox" id="auto"></label>
-<button class="go" id="close">Weiterspielen</button></dialog>
+<button class="go" id="close">Weiterspielen</button><p style="margin:12px 0 0;text-align:center;font-size:14px;color:var(--soft)">Version 3</p></dialog>
 <dialog id="ldlg" aria-labelledby="lt"><h2 id="lt">Design</h2><div id="looks"></div><button class="go" id="lclose">Fertig</button></dialog>
 <dialog id="won" aria-labelledby="wt"><h2 id="wt">Gelöst!</h2><p id="wi"></p><button class="go" id="again">Neues Spiel</button></dialog>
 <script id="engine">
@@ -282,7 +282,10 @@ boot();
 // Speichert die ganze App auf dem Gerät, damit sie ohne Internet startet
 if('serviceWorker' in navigator){
   const first=!navigator.serviceWorker.controller;
-  navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{if(first)say('Offline bereit: Du kannst jetzt ohne Internet spielen.')}).catch(()=>{});
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{
+    // iOS weckt die App oft nur auf, statt sie neu zu laden: dann hier nach Updates suchen
+    const look=()=>{if(!document.hidden)r.update().catch(()=>{})};look();document.addEventListener('visibilitychange',look);
+    return navigator.serviceWorker.ready}).then(()=>{if(first)say('Offline bereit: Du kannst jetzt ohne Internet spielen.')}).catch(()=>{});
   if(!first)navigator.serviceWorker.addEventListener('controllerchange',()=>{save();location.reload()},{once:true});
   navigator.storage?.persist?.().catch(()=>{});
 }
